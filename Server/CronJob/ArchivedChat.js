@@ -24,14 +24,14 @@ const CronJobByCall = async () => {
                 status: chat.status,
                 chatDate_time: chat.createdAt,
                 ChatTypeId: chat.ChatTypeId,
-                UserId: chat.UserId
+                UserId: chat.UserId,
+                seenUser:chat.seenUser
             }));
 
             await ArchivedChat.bulkCreate(archivedData, {
                 transaction
             });
 
-            // Delete only the messages that were archived
             const messageIds = todayChat.map(chat => chat.id);
 
             await ChatMessage.destroy({

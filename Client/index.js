@@ -30,9 +30,13 @@ async function onload(){
         console.log(message);
     });
 
-    socket.emit('AllChat',JSON.parse(localStorage.getItem('chatId')));
+    if(!(JSON.parse(localStorage.getItem('chatId')) == null)){
+        socket.emit('AllChat',JSON.parse(localStorage.getItem('chatId')));
+    }
 
-    socket.emit('groupChat',JSON.parse(localStorage.getItem('groupChat')));
+    if(!(JSON.parse(localStorage.getItem('groupChat')) == null )){
+        socket.emit('groupChat',JSON.parse(localStorage.getItem('groupChat')));
+    }
 
     socket.on('AllChat',(latestMessages) => {
         loadAllChat(latestMessages);
@@ -123,8 +127,20 @@ async function searchUser(event){
             event.target.reset();
             window.location.href = "/Chat/chat.html";
         }).catch((err) => {
-            if(err.response.data.message == "User not exist !"){
+            console.log(err.response.data.message);
+            if(err.response.data.message == "Self chat is not available !"){
                 const userNotExistError = document.getElementById('userNotExistError');
+                userNotExistError.innerHTML = "Self chat is not available !";
+                userNotExistError.classList.remove('d-none');
+            };
+            if(err.response.data.message == "Receiver number cannot be not null !"){
+                const userNotExistError = document.getElementById('userNotExistError');
+                userNotExistError.innerHTML = "Receiver number cannot be not null !";
+                userNotExistError.classList.remove('d-none');
+            };
+            if(err.response.data.message == "User not found !"){
+                const userNotExistError = document.getElementById('userNotExistError');
+                userNotExistError.innerHTML = "User not found !";
                 userNotExistError.classList.remove('d-none');
             }
         });
@@ -140,7 +156,16 @@ async function searchUser(event){
             sessionStorage.setItem("chatId", JSON.stringify(groupId));
             window.location.href = "/Chat/chat.html";
         }).catch((err) =>{
-            console.log(err);
+            if(err.response.data.message == "Group name is required !"){
+                const userNotExistError = document.getElementById('groupChatError1');
+                userNotExistError.innerHTML = "Group name is required !";
+                userNotExistError.classList.remove('d-none');
+            };
+            if(err.response.data.message == "Need member details for group creation !"){
+                const userNotExistError = document.getElementById('groupChatError2');
+                userNotExistError.innerHTML = "Need member details for group creation !";
+                userNotExistError.classList.remove('d-none');
+            };
         })
     }
     return true
@@ -204,6 +229,7 @@ function loadAllGroupChat(latestMessages){
     allChatGroupMessage.innerHTML = "";
     const User = JSON.parse(localStorage.getItem('User'));
     for(let i = 0; i < latestMessages.chats.length; i++){
+        console.log(latestMessages);
         if(latestMessages.chats[i].chatMessages[0].seenUser.split(',').map(Number).includes(User.id)){
             latestMessages.pendingChatCount[i].pendingCount = 0;
         }
@@ -275,7 +301,12 @@ const addUserbtn = document.getElementsByClassName('addUserbtn')[0];
 addUserbtn.addEventListener('click' , function(){
     const addUser = document.getElementById('addUser');
     const receiverNumber = addUser.value;
-
+    if(!receiverNumber){
+        const userNotExistError = document.getElementById('groupChatError2');
+        userNotExistError.innerHTML = "This filed cannot be empty !";
+        userNotExistError.classList.remove('d-none');
+        return false;
+    }
     axios.post("http://localhost:3000/api/v1/message/checkUserByNumber" ,{receiverNumber}, {headers: { authToken: JSON.parse(localStorage.getItem('token')) }}).then((response) => {
 
         let groupChat = JSON.parse(sessionStorage.getItem('groupChat')) || [];
@@ -291,9 +322,18 @@ addUserbtn.addEventListener('click' , function(){
             addUser.value = "";
         }
     }).catch((err) => {
-        console.log(err)
-    })
-})
+        if(err.response.data.message == "You cannot add yourself to the group. Please choose another user."){
+            const userNotExistError = document.getElementById('groupChatError2');
+            userNotExistError.innerHTML = "You cannot add yourself to the group.";
+            userNotExistError.classList.remove('d-none');
+        };
+        if(err.response.data.message == "User not found"){
+            const userNotExistError = document.getElementById('groupChatError2');
+            userNotExistError.innerHTML = "User not found !";
+            userNotExistError.classList.remove('d-none');
+        }
+    });
+});
 
 function removeChatNumber(event) {
     const userId = event.target.dataset.userid;
@@ -331,7 +371,7 @@ chatType.addEventListener('change' , function(){
 
 const myModal = document.getElementById('exampleModal');
 
-myModal.addEventListener('hidden.bs.modal', function (event) {
+myModal.addEventListener('shown.bs.modal', function (event) {
     const groupUser = document.getElementsByClassName('groupUser')[0];
     const addUser = document.getElementById('addUser');
     addUser.value = "";

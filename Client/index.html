@@ -72,7 +72,7 @@
                             <div class="mb-3 personalChat d-block">
                                 <label for="userNumber" class="form-label">User Number</label>
                                 <input type="number" class="form-control" id="userNumber">
-                                <div id="userNotExistError" class="text-danger fs-6 d-none">User not exist with this number !</div>
+                                <div id="userNotExistError" class="text-danger fs-6 d-none"></div>
                             </div>
                             <div class="mb-3">
                                 <select name="chatOption" class="form-select chatType">
@@ -83,10 +83,12 @@
                             <div class="mb-3 d-none chatGroup">
                                 <label for="groupName" class="form-label">Group Name</label>
                                 <input type="text" class="form-control" name="groupName" id="groupName">
+                                <div id="groupChatError1" class="text-danger fs-6 d-none"></div>
                             </div>
                             <div class="mb-3 d-none groupChat">
                                 <label for="addUser" class="form-label">Add User</label>
                                 <input type="number" class="form-control" id="addUser">
+                                <div id="groupChatError2" class="text-danger fs-6 d-none"></div>
                                 <ul class="groupUser list-unstyled text-nowrap d-flex mt-1 overflow-auto">
                                 </ul>
                             </div>

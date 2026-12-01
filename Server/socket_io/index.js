@@ -50,7 +50,7 @@ module.exports = (server) => {
 
         setTimeout(() =>{
             io.emit('onlineUser',onlineUsers);
-        },2000)
+        },2000);
         
         inactiveUser(io,socket,activeUser);
 

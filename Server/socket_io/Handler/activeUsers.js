@@ -14,6 +14,7 @@ module.exports = (io,socket,activeUser) =>{
                 if(Array.isArray(userId)){
 
                     let lastMessage = await ChatMessage.findOne({
+                        attributes:['id','seenUser'],
                         where:{
                             ChatTypeId:chatId,
                             status:"pending"
@@ -33,7 +34,7 @@ module.exports = (io,socket,activeUser) =>{
                                     { status: 'read', seenUser:seenUser.join() },{
                                         where:{
                                             status: 'pending',
-                                            id:lastMessage.id
+                                            ChatTypeId:chatId
                                         }
                                     }
                                 );
@@ -42,7 +43,7 @@ module.exports = (io,socket,activeUser) =>{
                                     { seenUser:seenUser.join() },{
                                         where:{
                                             status: 'pending',
-                                            id:lastMessage.id
+                                            ChatTypeId:chatId
                                         }
                                     }
                                 )
@@ -59,10 +60,8 @@ module.exports = (io,socket,activeUser) =>{
                         }
                     });
                 }
-            }
-            
+            };
             io.emit("ActiveUser",activeUser);
-
         }catch(err){
             console.log(err);
         }

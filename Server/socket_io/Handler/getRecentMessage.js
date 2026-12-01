@@ -5,28 +5,36 @@ module.exports = (io, socket) => {
 
     socket.on("getRecentMessage", async ({ chatId, cursor }) => {
         try {
-            const limit = 5;
+            const limit = 6;
 
             const recentMessages = await ChatMessage.findAll({
+                attributes:['id','seenUser','UserId','status','message_type','message','createdAt'],
                 where: {
                     ChatTypeId: chatId,
                     ...(cursor && {
                         createdAt: { [Op.lt]: new Date(cursor) }
                     })
                 },
-                include: [{ model: Users }],
+                include: [{ 
+                    model: Users ,
+                    attributes:['id','full_name']
+                }],
                 order: [['createdAt', 'DESC']],
                 limit: limit + 1
             });
 
             const archivedMessages = await ArchivedChat.findAll({
+                attributes:['id','seenUser','UserId','status','message_type','message','createdAt'],
                 where: {
                     ChatTypeId: chatId,
                     ...(cursor && {
                         chatDate_time: { [Op.lt]: new Date(cursor) }
                     })
                 },
-                include: [{ model: Users }],
+                include: [{ 
+                    model: Users,
+                    attributes:['id','full_name']
+                }],
                 order: [['chatDate_time', 'DESC']],
                 limit: limit + 1
             });
@@ -36,25 +44,22 @@ module.exports = (io, socket) => {
                 id: message.id,
                 message: message.message,
                 message_type: message.message_type,
-                file_url: message.file_url,
                 status: message.status,
                 UserId: message.UserId,
-                ChatTypeId: message.ChatTypeId,
                 User: message.User,
-                createdAt: message.createdAt,
                 seenUser: message.seenUser,
+                createdAt: message.createdAt
             }));
 
             const archivedData = archivedMessages.map(message => ({
                 id: message.id,
                 message: message.message,
                 message_type: message.message_type,
-                file_url: message.file_url,
                 status: message.status,
                 UserId: message.UserId,
-                ChatTypeId: message.ChatTypeId,
                 User: message.User,
-                createdAt: message.chatDate_time
+                seenUser: message.seenUser,
+                createdAt: message.createdAt
             }));
 
             // Combine and sort

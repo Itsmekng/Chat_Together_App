@@ -238,7 +238,7 @@ async function connectToServer(){
         }
         if(user.number == data.userNumber){
             div.innerHTML = `<div title="${title}" data-seenId="${data?.seenUser == undefined ? "" : data.seenUser }" class="${ data.status == "read"? "bg-success" : "bg-secondary"} text-white rounded-3 p-3 userMessage"
-                                style="max-width: 80%;">
+                                >
                                 ${data.message_type == "text"
                                     ? `<div >${data.message}</div>`
 
@@ -257,7 +257,7 @@ async function connectToServer(){
                                         data.message.split("?")[0].split(".").pop().toLowerCase()
                                     )
                                         ? `<a  href="${data.message}" target="_blank">
-                                                <img src="${data.message}" class="img-fluid" alt="">
+                                                <img src="${data.message}" style="max-width: 300px; height: auto; class="img-fluid">
                                         </a>`
 
                                     : `<div >
@@ -270,13 +270,13 @@ async function connectToServer(){
                                     </div>`
                                 }
                                 <div class="text-white-50 text-end mt-1">
-                                    <small>${Array.isArray(userId) ? data.senderName : new Date(data.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</small>
+                                    <small>${Array.isArray(userId) ? data.senderName : new Date(data.createdAt).toLocaleString([], {year: 'numeric',month: '2-digit',day: '2-digit',hour: '2-digit',minute: '2-digit',hour12: false})}</small>
                                 </div>
                             </div>`
             div.classList.add('d-flex','justify-content-end','mb-3');
         }else{
             div.innerHTML = `<div title="${title}" data-seenId="${data.seenUser}" class="bg-white border rounded-3 p-3 shadow-sm userMessage"
-                                style="max-width: 80%;">
+                                >
                                 ${data.message_type == "text"
                                     ? `<div >${data.message}</div>`
 
@@ -295,7 +295,7 @@ async function connectToServer(){
                                         data.message.split("?")[0].split(".").pop().toLowerCase()
                                     )
                                         ? `<a href="${data.message}" target="_blank">
-                                                <img src="${data.message}" class="img-fluid" alt="">
+                                                <img src="${data.message}" style="max-width: 300px; height: auto; class="img-fluid" alt="">
                                         </a>`
 
                                     : `<div>
@@ -308,7 +308,7 @@ async function connectToServer(){
                                     </div>`
                                 }
                                 <div class="text-muted text-end mt-1">
-                                    <small>${Array.isArray(userId) ? data.senderName : new Date(data.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) }</small>
+                                    <small>${Array.isArray(userId) ? data.senderName : new Date(data.createdAt).toLocaleString([], {year: 'numeric',month: '2-digit',day: '2-digit',hour: '2-digit',minute: '2-digit',hour12: false})}</small>
                                 </div>
                             </div>`
             div.classList.add('d-flex','mb-3');
@@ -331,7 +331,7 @@ async function connectToServer(){
                 const div = document.createElement('div');
                 if(data[i].UserId == ActiveUser.id){
                     div.innerHTML = `<div title="${title}" data-seenId="${data[i].seenUser}" class="${ data[i].status == "read"? "bg-success" : "bg-secondary"} text-white rounded-3 p-3 userMessage"
-                                                    style="max-width: 80%;">
+                                                    >
                                                     ${data[i].message_type == "text"
                                                         ? `<div>${data[i].message}</div>`
     
@@ -350,7 +350,7 @@ async function connectToServer(){
                                                             data[i].message.split("?")[0].split(".").pop().toLowerCase()
                                                         )
                                                             ? `<a href="${data[i].message}" target="_blank">
-                                                                    <img src="${data[i].message}" class="img-fluid" alt="">
+                                                                    <img src="${data[i].message}" style="max-width: 300px; height: auto; class="img-fluid" alt="">
                                                             </a>`
     
                                                         : `<div>
@@ -369,7 +369,7 @@ async function connectToServer(){
                     div.classList.add('d-flex','justify-content-end','mb-3');
                 }else{
                     div.innerHTML = `<div title="${title}" data-seenId="${data[i].seenUser}" class="bg-white border rounded-3 p-3 shadow-sm userMessage"
-                                                    style="max-width: 80%;">
+                                                    >
                                                     ${data[i].message_type == "text"
                                                         ? `<div>${data[i].message}</div>`
     
@@ -388,7 +388,7 @@ async function connectToServer(){
                                                             data[i].message.split("?")[0].split(".").pop().toLowerCase()
                                                         )
                                                             ? `<a href="${data[i].message}" target="_blank">
-                                                                    <img src="${data[i].message}" class="img-fluid" alt="">
+                                                                    <img src="${data[i].message}" style="max-width: 300px; height: auto; class="img-fluid" alt="">
                                                             </a>`
     
                                                         : `<div>
@@ -414,7 +414,7 @@ async function connectToServer(){
                 const div = document.createElement('div');
                 if(data[i].UserId !== userId){
                     div.innerHTML = `<div class="${ data[i].status == "read"? "bg-success" : "bg-secondary"} text-white rounded-3 p-3 userMessage"
-                                                    style="max-width: 80%;">
+                                                    >
                                                     ${data[i].message_type == "text"
                                                         ? `<div>${data[i].message}</div>`
     
@@ -433,7 +433,7 @@ async function connectToServer(){
                                                             data[i].message.split("?")[0].split(".").pop().toLowerCase()
                                                         )
                                                             ? `<a href="${data[i].message}" target="_blank">
-                                                                    <img src="${data[i].message}" class="img-fluid" alt="">
+                                                                    <img src="${data[i].message}" style="max-width: 300px; height: auto; class="img-fluid" alt="">
                                                             </a>`
     
                                                         : `<div>
@@ -446,13 +446,13 @@ async function connectToServer(){
                                                         </div>`
                                                     }
                                     <div class="text-white-50 text-end mt-1">
-                                        <small>${new Date(data[0].createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</small>
+                                        <small>${new Date(data[i].createdAt).toLocaleString([], {year: 'numeric',month: '2-digit',day: '2-digit',hour: '2-digit',minute: '2-digit',hour12: false})}</small>
                                     </div>
                                 </div>`
                     div.classList.add('d-flex','justify-content-end','mb-3');
                 }else{
                     div.innerHTML = `<div class="bg-white border rounded-3 p-3 shadow-sm userMessage"
-                                                    style="max-width: 80%;">
+                                                    >
                                                     ${data[i].message_type == "text"
                                                         ? `<div>${data[i].message}</div>`
     
@@ -471,7 +471,7 @@ async function connectToServer(){
                                                             data[i].message.split("?")[0].split(".").pop().toLowerCase()
                                                         )
                                                             ? `<a href="${data[i].message}" target="_blank">
-                                                                    <img src="${data[i].message}" class="img-fluid" alt="">
+                                                                    <img src="${data[i].message}" style="max-width: 300px; height: auto; class="img-fluid" alt="">
                                                             </a>`
     
                                                         : `<div>
@@ -484,7 +484,7 @@ async function connectToServer(){
                                                         </div>`
                                                     }
                                     <div class="text-muted text-end mt-1">
-                                        <small>${new Date(data[0].createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</small>
+                                        <small>${new Date(data[i].createdAt).toLocaleString([], {year: 'numeric',month: '2-digit',day: '2-digit',hour: '2-digit',minute: '2-digit',hour12: false})}</small>
                                     </div>
                                 </div>`
                     div.classList.add('d-flex','mb-3');
@@ -499,6 +499,23 @@ async function connectToServer(){
 
     async function sendMessage(event){
         event.preventDefault();
+        event.submitter.disabled = true;
+
+        const suggestionElements = [
+            document.getElementsByClassName('suggestionText1')[0],
+            document.getElementsByClassName('suggestionText2')[0],
+            document.getElementsByClassName('suggestionText3')[0]
+        ];
+
+        suggestionElements.forEach((element, index) => {
+            element.classList.remove('d-block');
+            element.classList.add('d-none');
+        });
+
+        const AskAIButton = document.getElementsByClassName('AskAI')[0]
+        AskAIButton.classList.remove('d-none');
+        AskAIButton.classList.add('d-block');
+
         const chatId = sessionStorage.getItem('chatId');
         if (event.target?.chatImage?.files?.length > 0) {
             const file = event.target.chatImage.files[0];
@@ -517,6 +534,8 @@ async function connectToServer(){
             socket.emit('new-message',({message,chatId,chatType:localStorage.getItem('chatType'),userId,message_type:"text"}));
             event.target.reset();
         }
+
+        event.submitter.disabled = false;
 
     }
 
@@ -541,7 +560,8 @@ imageToUpload.addEventListener('click', function(){
 })
 
 function logOut(){
-    localStorage.removeItem('token');
+    localStorage.clear();
+    sessionStorage.clear();
     window.location.href = './AuthenticateUserPage/signUp.html';
 }
 
@@ -597,68 +617,83 @@ function Suggestion() {
         }
 
         if(textMessage.value.length >= 0 && textMessage.value[textMessage.value.length - 1] == " "  ){
-            // axios.post("http://localhost:3000/api/v1/message/AIWordSuggestion" , {text:textMessage.value} , {headers: { authToken: JSON.parse(localStorage.getItem('token')) }}).then((response) => {
-            //     let suggestionWord = JSON.parse(response.data.data);
+            axios.post("http://localhost:3000/api/v1/message/AIWordSuggestion" , {text:textMessage.value,userId,chatId:JSON.parse(sessionStorage.getItem('chatId'))} , {headers: { authToken: JSON.parse(localStorage.getItem('token')) }}).then((response) => {
+                let suggestionWord = JSON.parse(response.data.data);
+
+                AIText = document.getElementsByClassName('AIText')[0];
+                changeText = document.getElementsByClassName('changeText')[0];
+
+                AIText.classList.remove('d-block');
+                AIText.classList.add('d-none');
+                changeText.classList.remove('d-block');
+                changeText.classList.add('d-none');
                 
-            //     const suggestionElements = [
-            //         document.getElementsByClassName('suggestionText1')[0],
-            //         document.getElementsByClassName('suggestionText2')[0],
-            //         document.getElementsByClassName('suggestionText3')[0]
-            //     ];
+                const suggestionElements = [
+                    document.getElementsByClassName('suggestionText1')[0],
+                    document.getElementsByClassName('suggestionText2')[0],
+                    document.getElementsByClassName('suggestionText3')[0]
+                ];
 
-            //     suggestionElements.forEach((element, index) => {
-            //         element.innerText = suggestionWord[index];
+                suggestionElements.forEach((element, index) => {
+                    element.innerText = suggestionWord[index];
 
-            //         element.classList.remove('d-none');
-            //         element.classList.add('d-block');
+                    element.classList.remove('d-none');
+                    element.classList.add('d-block');
 
-            //         element.onclick = function () {
-            //             textMessage.value += (textMessage.value.endsWith(' ') ? '' : ' ') + element.innerText;
+                    element.onclick = function () {
+                        textMessage.value += (textMessage.value.endsWith(' ') ? '' : ' ') + element.innerText;
 
-            //             suggestionElements.forEach(el => {
-            //                 el.classList.remove('d-block');
-            //                 el.classList.add('d-none');
-            //             });
-            //         };
-            //     });
-            // }).catch((error) => {
-            //     console.log(error);
-            // });
+                        suggestionElements.forEach(el => {
+                            el.classList.remove('d-block');
+                            el.classList.add('d-none');
+                        });
+                    };
+                });
+            }).catch((error) => {
+                console.log(error);
+            });
 
         }else if(textMessage.value.length >= 0 &&  textMessage.value[textMessage.value.length - 1] == ","){
-            // axios.post("http://localhost:3000/api/v1/message/AIWordSuggestion" , {text:textMessage.value}, {headers: { authToken: JSON.parse(localStorage.getItem('token')) }}).then((response) => {
-            //     let suggestionWord = JSON.parse(response.data.data);
+            axios.post("http://localhost:3000/api/v1/message/AIWordSuggestion" , {text:textMessage.value}, {headers: { authToken: JSON.parse(localStorage.getItem('token')) }}).then((response) => {
+                let suggestionWord = JSON.parse(response.data.data);
+                
+                AIText = document.getElementsByClassName('AIText')[0];
+                changeText = document.getElementsByClassName('changeText')[0];
 
-            //     const suggestionElements = [
-            //         document.getElementsByClassName('suggestionText1')[0],
-            //         document.getElementsByClassName('suggestionText2')[0],
-            //         document.getElementsByClassName('suggestionText3')[0]
-            //     ];
+                AIText.classList.remove('d-block');
+                AIText.classList.add('d-none');
+                changeText.classList.remove('d-block');
+                changeText.classList.add('d-none');
 
-            //     suggestionElements.forEach((element, index) => {
-            //         element.innerText = suggestionWord[index];
+                const suggestionElements = [
+                    document.getElementsByClassName('suggestionText1')[0],
+                    document.getElementsByClassName('suggestionText2')[0],
+                    document.getElementsByClassName('suggestionText3')[0]
+                ];
 
-            //         element.classList.remove('d-none');
-            //         element.classList.add('d-block');
+                suggestionElements.forEach((element, index) => {
+                    element.innerText = suggestionWord[index];
 
-            //         element.onclick = function () {
-            //             textMessage.value += (textMessage.value.endsWith(' ') ? '' : ' ') + element.innerText;
+                    element.classList.remove('d-none');
+                    element.classList.add('d-block');
 
-            //             suggestionElements.forEach(el => {
-            //                 el.classList.remove('d-block');
-            //                 el.classList.add('d-none');
-            //             });
-            //         };
-            //     });
-            // }).catch((error) => {
-            //     console.log(error);
-            // });
+                    element.onclick = function () {
+                        textMessage.value += (textMessage.value.endsWith(' ') ? '' : ' ') + element.innerText;
+
+                        suggestionElements.forEach(el => {
+                            el.classList.remove('d-block');
+                            el.classList.add('d-none');
+                        });
+                    };
+                });
+            }).catch((error) => {
+                console.log(error);
+            });
         } 
         else if(textMessage.value.length >= 0 && ( textMessage.value[textMessage.value.length - 1] == "?" || textMessage.value[textMessage.value.length - 1] == "!" || textMessage.value[textMessage.value.length - 1] == "." )){
             console.log("Call Ai for suggestion");
         }
     }
-
 }
 
 textMessage.addEventListener('input', debounce(Suggestion, 3000));

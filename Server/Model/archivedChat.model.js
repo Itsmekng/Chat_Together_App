@@ -36,6 +36,10 @@ const ArchivedChat = sequelize.define('ArchivedChat',{
     UserId: {
         type: DataTypes.INTEGER,
         allowNull: false
+    },
+    seenUser:{
+        type:DataTypes.STRING,
+        allowNull:true
     }
 });
 

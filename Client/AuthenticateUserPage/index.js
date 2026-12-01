@@ -12,10 +12,20 @@ async function HandleSignUp(event){
         alert("User created successfully");
         window.location.href = '/index.html';
     }).catch((err) => {
-        alert(err.response.data.message);
         if(err.response.data.message == "User already exist"){
+            alert('User already exist');
             window.location.href = '/AuthenticateUserPage/signIn.html';
+            return true
+        };
+        if(err.response.data.message == "Validation error"){
+            alert('User details must be unique !')
+            return true
+        };
+        if(err.response.data.message == "User not created"){
+            alert("User not created !");
+            return true
         }
+        alert(err.response.data.message);
     });
 
     event.target.reset();

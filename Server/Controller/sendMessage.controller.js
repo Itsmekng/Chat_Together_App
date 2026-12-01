@@ -12,6 +12,10 @@ const newChat = async (req , res , next) => {
 
         const { receiverNumber } = req.body;
 
+        if(!receiverNumber){
+            throw new ApiError(400,"Receiver number cannot be not null !")
+        }
+
         const receiver = await Users.findOne({
             where:{
                 number: receiverNumber
@@ -75,7 +79,14 @@ const newGroup = async (req , res , next) => {
 
     try{
         const {groupName , member} = req.body;
-    
+
+        if(!groupName){
+            throw new ApiError(400,"Group name is required !");
+        };
+        if(!member){
+            throw new ApiError(400,"Need member details for group creation !");
+        }
+
         const newGroup = await ChatType.create({
             chattype: "group",
             chatName:groupName,
@@ -106,6 +117,7 @@ const checkUserByNumber = async(req , res, next) => {
         };
 
         const existedUser = await Users.findOne({
+            attributes:['id','number'],
             where:{
                 number: receiverNumber
             }
@@ -160,111 +172,179 @@ const getMessage = async (req , res, next) => {
 }
 
 const getReceiverDetails = async (req , res , next) => {
+    try{
 
-    const { chatId } = req.body;
+        const { chatId } = req.body; 
+        const userId = req.userDetails.userId;
 
-    const userId = req.userDetails.userId;
+        const chatType = await ChatType.findOne({
+            attributes:['chatName','chatType'],
+            where:{
+                id:chatId
+            }
+        });
 
-    const chatType = await ChatType.findOne({
-        where:{
-            id:chatId
+        let receiverDetails;
+        
+        if(chatType.chatType == "personal"){
+            receiverDetails = await ChatMember.findOne({
+                where: {
+                    ChatTypeId: chatId,
+                    UserId: {
+                        [Op.ne]: userId
+                    }
+                },
+                include: [{
+                    model: Users,
+                    attributes:['id','full_name']
+                }]
+            });
+        }else{
+            receiverDetails = await ChatMember.findAll({
+                where: {
+                    ChatTypeId: chatId
+                },
+                include: [{
+                    model: Users,
+                    attributes:['id','full_name']
+                }]
+            });
         }
-    });
-
-    let receiverDetails;
-
-    if(chatType.chatType == "personal"){
-        receiverDetails = await ChatMember.findOne({
-            where: {
-                ChatTypeId: chatId,
-                UserId: {
-                    [Op.ne]: userId
-                }
-            },
-            include: [{
-                model: Users
-            }]
-        });
-    }else{
-        receiverDetails = await ChatMember.findAll({
-            where: {
-                ChatTypeId: chatId
-            },
-            include: [{
-                model: Users
-            }]
-        });
+        
+        return res.success({receiverDetails ,chatType},"data fetch !",200);
+    }catch(err){
+        next(err);
     }
-
-
-    return res.success({receiverDetails ,chatType},"data fetch !",200);
 
 };
 
 const AISuggestion = async (req , res , next) => {
 
-    const { userId } = req.body;
+    try{  
+        const { userId ,chatId } = req.body;
 
-    const senderId = req.userDetails.userId;
+        const senderId = req.userDetails.userId;
 
-    const userChat = await ChatMessage.findAll({
-        attributes: ["message", "message_type", "createdAt"],
-        where: { UserId: userId },
-        order: [["createdAt", "DESC"]],
-        limit: 5
-    });
+        const userChat = await ChatMessage.findAll({
+            attributes: ["message", "message_type", "createdAt"],
+            where: { UserId: userId, ChatTypeId: chatId},
+            order: [["createdAt", "DESC"]],
+            limit: 5
+        });
 
-    const senderChat = await ChatMessage.findAll({
-        attributes: ["message", "message_type", "createdAt"],
-        where: { UserId: senderId },
-        order: [["createdAt", "DESC"]],
-        limit: 5
-    });
+        const senderChat = await ChatMessage.findAll({
+            attributes: ["message", "message_type", "createdAt"],
+            where: { UserId: senderId, ChatTypeId: chatId },
+            order: [["createdAt", "DESC"]],
+            limit: 5
+        });
 
-    const conversationHistory = [...userChat, ...senderChat]
-        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+        const conversationHistory = [...userChat, ...senderChat]
+            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
 
-    const prompt = `
-        You are an AI smart reply assistant for a messaging application.
+        const prompt = `
+            You are an AI smart message assistant.
 
-        TASK:
-        Generate exactly 3 short, natural, and relevant reply suggestions
-        based on the latest incoming message.
+            YOUR ROLE:
+            Help the logged-in user generate their next message
+            in an ongoing conversation.
 
-        CONVERSATION HANDLING:
-        - Analyze the latest incoming message first.
-        - Use previous conversation messages only when available.
-        - If conversation history is empty, generate replies using only
-        the incoming message.
-        - Never assume that you know the sender or the user's relationship.
-        - For a new conversation, use a friendly and neutral tone.
-        - Do not mention that conversation history is empty.
+            USER IDENTIFICATION:
+            - senderChat = Messages sent by the logged-in user.
+            - userChat = Messages received from the other person.
 
-        PERSONALIZATION:
-        - Analyze the user's previous messages to understand their writing style.
-        - Match their usual tone, vocabulary, and message length.
-        - Adapt emoji usage based on their previous messages.
-        - If no previous user messages exist, use a natural conversational style.
+            TASK:
+            Generate exactly 3 natural message suggestions for
+            the LOGGED-IN USER.
 
-        MESSAGE TYPES:
-        - Text: Understand and respond to the message normally.
-        - Image: If image content is unavailable, do not assume what the
-        image contains. Suggest general replies such as asking about it.
-        - Video: If video content is unavailable, do not assume its contents.
-        - Other media: Respond appropriately without inventing content.
+            MESSAGE CONTEXT:
+            - The latest message sent by the logged-in user is
+            the starting point for generating suggestions.
+            - Understand what the logged-in user is talking about.
+            - Use the other person's previous messages to understand
+            the conversation context.
+            - Generate possible follow-up messages that the
+            logged-in user could send next.
+            - Never generate messages from the other person's perspective.
 
-        RULES:
-        1. Generate exactly 3 suggestions.
-        2. Keep replies short and conversational.
-        3. Make each suggestion meaningfully different.
-        4. Never invent facts or personal information.
-        5. Do not automatically agree or make commitments for the user.
-        6. Avoid robotic or repetitive responses.
-        7. Return ONLY a valid JSON array of 3 strings.
-        8. No markdown or explanations.
+            PERSONALIZATION:
+            - Learn writing style from senderChat.
+            - Match the logged-in user's tone, vocabulary,
+            message length and emoji usage.
+            - Use userChat only for conversation context.
 
-        INPUT:
+            RULES:
+            1. Generate exactly 3 suggestions.
+            2. Suggestions must be from the logged-in user's perspective.
+            3. Keep replies short and conversational.
+            4. Make all 3 suggestions meaningfully different.
+            5. Do not repeat the latest message.
+            6. Do not invent facts or make commitments.
+            7. If the conversation is about planning something,
+            generate relevant follow-up messages.
+            8. Return ONLY a valid JSON array of 3 strings.
+            9. No markdown or explanations.
+
+            LATEST MESSAGE SENT BY LOGGED-IN USER:
+            ${JSON.stringify(senderChat[0] || null)}
+
+            OTHER PERSON'S MESSAGES:
+            ${JSON.stringify(userChat)}
+
+            LOGGED-IN USER'S PREVIOUS MESSAGES ALSO CHECK MESSAGE STYLE:
+            ${JSON.stringify(senderChat)}
+
+            FULL CONVERSATION:
+            ${JSON.stringify(conversationHistory)}
+
+            OUTPUT FORMAT:
+            [
+                "What time should we go?",
+                "Let's book the tickets soon!",
+                "Which seats would you prefer?"
+            ]`;
+        
+        const response = await getAiResponse(prompt);
+        
+        if(!response?.output_text){
+            throw new ApiError(500,"Something went wrong !!!");
+        }
+        
+        return res.success(response.output_text,"Get reply",200);
+    }catch(err){
+        next(err);
+    }
+
+}
+
+const AIWordSuggestion = async (req , res , next) => {
+    try{    
+        const { text, userId ,chatId } = req.body;
+
+        const senderId = req.userDetails.userId;
+
+        const userChat = await ChatMessage.findAll({
+            attributes: ["message", "message_type", "createdAt"],
+            where: { UserId: userId, ChatTypeId: chatId},
+            order: [["createdAt", "DESC"]],
+            limit: 5
+        });
+
+        const senderChat = await ChatMessage.findAll({
+            attributes: ["message", "message_type", "createdAt"],
+            where: { UserId: senderId, ChatTypeId: chatId },
+            order: [["createdAt", "DESC"]],
+            limit: 5
+        });
+
+        const conversationHistory = [...userChat, ...senderChat]
+            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+        const prompt = `You are an AI predictive typing assistant for a chat application.
+        Your task is to analyze the user's partially typed message along with the latest incoming message and conversation history, then suggest exactly 3 natural and relevant next words or short phrases that could logically continue the user's message.
+        INPUT TEXT:
+        "${text}"
 
         LATEST INCOMING MESSAGE:
         ${JSON.stringify(senderChat[0] || null)}
@@ -272,62 +352,39 @@ const AISuggestion = async (req , res , next) => {
         CONVERSATION HISTORY:
         ${JSON.stringify(conversationHistory)}
 
-        USER'S PREVIOUS MESSAGES (FOR STYLE):
-        ${JSON.stringify(userChat)}
-
-        OUTPUT FORMAT:
-        [
-            "Yes, I'll be there!",
-            "Sounds good 😊",
-            "Can we discuss this later?"
-        ]
-        `;
-
-        const response = await getAiResponse(prompt);
-
-        if(!response?.output_text){
-            throw new ApiError(500,"Something went wrong !!!");
-        }
-    
-        return res.success(response.output_text,"Get reply",200);
-
-}
-
-const AIWordSuggestion = async (req , res , next) => {
-
-    const { text } = req.body;
-
-    const prompt = `You are an AI predictive typing assistant for a chat application.
-        Your task is to analyze the user's partially typed message and suggest exactly 3 natural and relevant next words or short phrases that could logically continue the message.
-
-        Input text: "${text}"
-
         Rules:
         1. Generate exactly 3 different suggestions.
         2. Suggestions must naturally continue the user's existing text.
         3. Keep suggestions short (1–5 words).
-        4. Understand the context and intent of the message.
-        5. Use natural, conversational language.
-        6. Avoid repeating words or phrases already present in the input.
-        7. Suggestions should sound like something a real person would type in a chat.
-        8. Adapt to the user's tone (casual, formal, friendly, etc.).
-        9. Do not generate complete unrelated sentences.
-        10. Return ONLY a valid JSON array of 3 strings.
-        11. Do not include explanations, markdown, or any additional text.
+        4. Understand the context and intent of the user's partially typed message.
+        5. Use the latest incoming message to understand what the user might be responding to.
+        6. Use conversation history to understand the overall discussion and maintain context.
+        7. Prioritize the user's current typed text over older conversation messages.
+        8. Avoid repeating words or phrases already present in the input.
+        9. Suggestions should sound like something a real person would type in a chat.
+        10. Adapt to the user's tone (casual, formal, friendly, professional, etc.).
+        11. Do not generate complete unrelated sentences.
+        12. Do not simply copy sentences from the incoming message or conversation history.
+        13. If conversation context is unavailable, generate suggestions based on the input text alone.
+        14. Return ONLY a valid JSON array containing exactly 3 strings.
+        15. Do not include explanations, markdown, or any additional text.
 
         Example:
-        Input: "Let's meet at"
+        Input text: "Let's meet at"
 
         Output:
         ["5 pm", "the office", "tomorrow"]`;
 
         const response = await getAiResponse(prompt);
-
+        
         if(!response?.output_text){
             throw new ApiError(500,"Something went wrong !!!");
         }
-    
+        
         return res.success(response.output_text,"Get reply",200);
+    }catch(err){
+        next(err);
+    }
 };
 
 const startCronJob = (req , res , next) => {
